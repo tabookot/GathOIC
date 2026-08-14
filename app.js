@@ -1,3 +1,8 @@
+// Версия приложения (минор.мажор.билд).
+// ПРАВИЛО: При полной перегенерации файла всегда увеличивай билд (последнее число) на 1.
+// Билд никогда не обнуляется. Минор и мажор меняет только пользователь.
+const APP_VERSION = '0.1.5';
+
 const App = {
     state: {
         file: null,
@@ -5,6 +10,10 @@ const App = {
     },
 
     init() {
+        // Вывод версии в подвал
+        const versionEl = document.getElementById('appVersion');
+        if (versionEl) versionEl.textContent = APP_VERSION;
+
         this.bindEvents();
         this.bindInstructions();
         ImageProcessor.init();
