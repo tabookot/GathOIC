@@ -1,48 +1,24 @@
 const App = {
     state: {
-        selectedModel: null,
         file: null,
         generatedBlob: null
     },
 
     init() {
-        this.populateModels();
         this.bindEvents();
+        this.bindInstructions();
         ImageProcessor.init();
-        this.updateDropZoneState();
-    },
-
-    populateModels() {
-        const select = document.getElementById('modelSelect');
-        MODELS.forEach(model => {
-            const option = document.createElement('option');
-            option.value = model.id;
-            option.textContent = `${model.name} (${model.year})`;
-            select.appendChild(option);
-        });
     },
 
     bindEvents() {
-        // Выбор модели
-        document.getElementById('modelSelect').addEventListener('change', (e) => {
-            const modelId = e.target.value;
-            this.state.selectedModel = MODELS.find(m => m.id === modelId) || null;
-            this.updateModelInfo();
-            this.updateDropZoneState();
-            this.checkReady();
-        });
-
-        // Загрузка файла
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
 
-        dropZone.addEventListener('click', () => {
-            if (this.state.selectedModel) fileInput.click();
-        });
+        dropZone.addEventListener('click', () => fileInput.click());
         
         dropZone.addEventListener('dragover', (e) => {
             e.preventDefault();
-            if (this.state.selectedModel) dropZone.classList.add('dragover');
+            dropZone.classList.add('dragover');
         });
 
         dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
@@ -50,9 +26,7 @@ const App = {
         dropZone.addEventListener('drop', (e) => {
             e.preventDefault();
             dropZone.classList.remove('dragover');
-            if (e.dataTransfer.files.length && this.state.selectedModel) {
-                this.handleFile(e.dataTransfer.files[0]);
-            }
+            if (e.dataTransfer.files.length) this.handleFile(e.dataTransfer.files[0]);
         });
 
         fileInput.addEventListener('change', (e) => {
@@ -60,127 +34,122 @@ const App = {
             e.target.value = '';
         });
 
-        // Изменение режима кадрирования
         document.querySelectorAll('input[name="fitMode"]').forEach(radio => {
             radio.addEventListener('change', (e) => {
                 const mode = e.target.value;
+                ImageProcessor.mode = mode;
+                
+                document.querySelectorAll('.radio-group label').forEach(l => l.classList.remove('active'));
+                e.target.parentElement.classList.add('active');
+
                 document.getElementById('bgColorContainer').classList.toggle('hidden', mode !== 'fit');
-                document.getElementById('cropControls').classList.toggle('hidden', mode !== 'crop');
+                document.getElementById('cropHint').classList.toggle('hidden', mode !== 'crop');
+                
+                if (mode === 'crop' && ImageProcessor.img) {
+                    ImageProcessor.initCropFrame();
+                }
                 ImageProcessor.render();
             });
         });
 
         document.getElementById('bgColor').addEventListener('input', () => ImageProcessor.render());
 
-        // Crop контролы
-        document.getElementById('moveLeft').addEventListener('click', () => this.moveCrop(-20, 0));
-        document.getElementById('moveRight').addEventListener('click', () => this.moveCrop(20, 0));
-        document.getElementById('zoomIn').addEventListener('click', () => this.zoomCrop(0.1));
-        document.getElementById('zoomOut').addEventListener('click', () => this.zoomCrop(-0.1));
-
-        // Генерация
         document.getElementById('generateBtn').addEventListener('click', () => this.generateZip());
         document.getElementById('downloadBtn').addEventListener('click', () => this.downloadZip());
     },
 
-    updateDropZoneState() {
-        const dropZone = document.getElementById('dropZone');
-        const model = this.state.selectedModel;
-        const p = dropZone.querySelector('p');
-
-        if (model) {
-            dropZone.style.opacity = '1';
-            dropZone.style.pointerEvents = 'auto';
-            p.innerHTML = 'Перетащите фото сюда<br>или нажмите для выбора файла';
-        } else {
-            dropZone.style.opacity = '0.5';
-            dropZone.style.pointerEvents = 'none';
-            p.innerHTML = '⚠️ Сначала выберите модель магнитолы выше';
-        }
+    bindInstructions() {
+        document.querySelectorAll('.media-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.media-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                const media = e.target.dataset.media;
+                document.getElementById('sd-list').classList.toggle('hidden', media !== 'sd');
+                document.getElementById('usb-list').classList.toggle('hidden', media !== 'usb');
+                document.querySelector('.sd-step').classList.toggle('hidden', media !== 'sd');
+                document.querySelector('.usb-step').classList.toggle('hidden', media !== 'usb');
+            });
+        });
     },
 
     handleFile(file) {
-        if (!this.state.selectedModel) {
-            alert("Сначала выберите модель магнитолы!");
-            return;
-        }
         if (!file.type.startsWith('image/')) {
             alert("Пожалуйста, загрузите изображение.");
             return;
         }
 
         this.state.file = file;
-        ImageProcessor.loadImage(file, this.state.selectedModel);
         document.getElementById('editorSection').classList.remove('hidden');
+        
+        // Сбрасываем режим на 'Fill' при загрузке новой картинки
+        const fillRadio = document.querySelector('input[name="fitMode"][value="fill"]');
+        if (fillRadio) {
+            fillRadio.checked = true;
+            ImageProcessor.mode = 'fill';
+            document.querySelectorAll('.radio-group label').forEach(l => l.classList.remove('active'));
+            fillRadio.parentElement.classList.add('active');
+            document.getElementById('bgColorContainer').classList.add('hidden');
+            document.getElementById('cropHint').classList.add('hidden');
+        }
+
+        ImageProcessor.loadImage(file);
         document.getElementById('generateSection').classList.remove('hidden');
-        
         document.getElementById('editorSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        
-        this.checkReady();
-    },
-
-    moveCrop(dx, dy) {
-        ImageProcessor.offsetX += dx;
-        ImageProcessor.offsetY += dy;
-        ImageProcessor.render();
-    },
-
-    zoomCrop(delta) {
-        ImageProcessor.scale = Math.max(0.5, Math.min(3, ImageProcessor.scale + delta));
-        ImageProcessor.render();
-    },
-
-    updateModelInfo() {
-        const m = this.state.selectedModel;
-        if (!m) return;
-
-        document.getElementById('dstSize').textContent = `${m.width} × ${m.height}`;
-        document.getElementById('imgFormat').textContent = `BMP RGB565`;
-        document.getElementById('fileCount').textContent = m.files.length;
-        document.getElementById('mediaType').textContent = m.input === 'sd' ? 'SD-карта' : 'USB-накопитель';
-        
-        const approxBytes = 66 + (m.width * m.height * 2);
-        document.getElementById('zipSize').textContent = `${(approxBytes / 1024).toFixed(0)} KB`;
     },
 
     updateSrcSize(w, h) {
         document.getElementById('srcSize').textContent = `${w} × ${h}`;
     },
 
-    checkReady() {
-        const ready = this.state.selectedModel && this.state.file;
-        document.getElementById('generateBtn').disabled = !ready;
+    updateZipSize() {
+        document.getElementById('zipSize').textContent = `2.8 MB`;
+    },
+
+    formatDate() {
+        const d = new Date();
+        const p = (n) => n.toString().padStart(2, '0');
+        return `${p(d.getDate())}${p(d.getMonth() + 1)}${d.getFullYear().toString().slice(-2)}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+    },
+
+    getBaseName() {
+        if (!this.state.file) return this.formatDate();
+        let name = this.state.file.name.split('.').slice(0, -1).join('.');
+        name = name.replace(/[^a-zA-Z0-9_-]/g, '');
+        if (name.length === 0 || name.length > 20) return this.formatDate();
+        return name;
     },
 
     async generateZip() {
         const btn = document.getElementById('generateBtn');
-        btn.textContent = "Обработка...";
+        btn.textContent = "Генерация 3-х файлов...";
         btn.disabled = true;
 
         try {
-            // 1. Получаем BMP буфер
-            const bmpData = ImageProcessor.generateBmpRgb565();
-            
-            // 2. Получаем текст инструкции для ZIP
-            const instructionText = INSTRUCTIONS_TXT[this.state.selectedModel.instructionKey] || "Инструкция недоступна.";
-            
-            // 3. Собираем ZIP (передаем и данные и текст)
-            const result = await ZipBuilder.build(this.state.selectedModel, bmpData, instructionText);
+            const filesData = [];
+            const baseName = this.getBaseName();
+
+            filesData.push({
+                path: 'Gathers/Opening.GOP',
+                data: ImageProcessor.generateBmp(800, 480, 16)
+            });
+
+            filesData.push({
+                path: `GathersOP/HD_${baseName}.GOP`,
+                data: ImageProcessor.generateBmp(1280, 720, 24)
+            });
+
+            filesData.push({
+                path: `GathersOP/WVGA_${baseName}.GOP`,
+                data: ImageProcessor.generateBmp(800, 480, 16)
+            });
+
+            const result = await ZipBuilder.build(filesData);
             this.state.generatedBlob = result.blob;
 
-            // 4. Обновляем UI
-            const m = this.state.selectedModel;
-            document.getElementById('resDstSize').textContent = `${m.width} × ${m.height}`;
-            document.getElementById('resFormat').textContent = `RGB565 / 16 bit`;
-            document.getElementById('resFileCount').textContent = m.files.length;
             document.getElementById('zipPreview').textContent = `ZIP\n${result.tree}`;
-            
-            const instructionsHtml = INSTRUCTIONS[m.instructionKey] || "<p>Инструкция недоступна.</p>";
-            document.getElementById('instructionsContent').innerHTML = instructionsHtml;
-
             document.getElementById('resultSection').classList.remove('hidden');
             document.getElementById('generateSection').classList.add('hidden');
-            
             document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
         } catch (error) {
@@ -193,11 +162,10 @@ const App = {
     },
 
     downloadZip() {
-        if (!this.state.generatedBlob || !this.state.selectedModel) return;
-        const filename = `Gathers_Opening_${this.state.selectedModel.name}.zip`;
+        if (!this.state.generatedBlob) return;
+        const filename = `Gathers_Opening_Universal.zip`;
         ZipBuilder.download(this.state.generatedBlob, filename);
     }
 };
 
-// Запуск приложения
 document.addEventListener('DOMContentLoaded', () => App.init());

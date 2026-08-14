@@ -23,42 +23,31 @@
         </div>
 
         <main>
-            <!-- Шаг 1: Выбор модели -->
+            <!-- Шаг 1: Загрузка изображения -->
             <div class="step">
-                <label for="modelSelect">1. Выберите модель магнитолы</label>
-                <select id="modelSelect">
-                    <option value="">-- Выберите модель --</option>
-                </select>
-            </div>
-
-            <!-- Шаг 2: Загрузка изображения -->
-            <div class="step">
-                <label>2. Загрузите изображение</label>
+                <label>1. Загрузите изображение</label>
                 <div id="dropZone" class="drop-zone">
                     <p>Перетащите фото сюда<br>или нажмите для выбора файла</p>
                     <input type="file" id="fileInput" accept="image/*" hidden>
                 </div>
             </div>
 
-            <!-- Шаг 3: Настройка кадра и превью -->
+            <!-- Шаг 2: Настройка кадра и превью -->
             <div id="editorSection" class="hidden">
                 <div class="step">
-                    <label>3. Настройка кадра</label>
+                    <label>2. Настройка кадра</label>
                     <div class="controls">
                         <div class="radio-group">
-                            <label><input type="radio" name="fitMode" value="fill" checked> Fill (Заполнить)</label>
-                            <label><input type="radio" name="fitMode" value="fit"> Fit (Вписать)</label>
-                            <label><input type="radio" name="fitMode" value="crop"> Crop (Ручная)</label>
+                            <label class="active"><input type="radio" name="fitMode" value="fill" checked><span>Fill (Заполнить)</span></label>
+                            <label><input type="radio" name="fitMode" value="fit"><span>Fit (Вписать)</span></label>
+                            <label><input type="radio" name="fitMode" value="crop"><span>Crop (Ручная)</span></label>
                         </div>
                         <div id="bgColorContainer" class="hidden">
                             <label for="bgColor">Фон:</label>
-                            <input type="color" id="bgColor" value="#000000">
+                            <input type="color" id="bgColor" value="#E60012">
                         </div>
-                        <div id="cropControls" class="hidden">
-                            <button id="moveLeft">←</button>
-                            <button id="moveRight">→</button>
-                            <button id="zoomIn">+</button>
-                            <button id="zoomOut">−</button>
+                        <div id="cropHint" class="hidden">
+                            <small>Двигайте рамку и углы для выбора области</small>
                         </div>
                     </div>
                 </div>
@@ -68,53 +57,130 @@
                         <canvas id="canvas"></canvas>
                     </div>
                     <div class="info-panel">
-                        <h3>Параметры</h3>
+                        <h3>Параметры архива</h3>
                         <p>Исходный размер: <span id="srcSize">-</span></p>
-                        <p>Целевой размер: <span id="dstSize">-</span></p>
-                        <p>Формат: <span id="imgFormat">-</span></p>
-                        <p>Файлов в архиве: <span id="fileCount">-</span></p>
-                        <p>Носитель: <span id="mediaType">-</span></p>
+                        <p>Форматы: BMP 16-bit (RGB565)<br>BMP 24-bit (RGB)</p>
+                        <p>Разрешения: 1280×720, 800×480</p>
+                        <p>Файлов в архиве: 3 (универсальный)</p>
                         <p>Размер архива: ~<span id="zipSize">-</span></p>
                     </div>
                 </div>
             </div>
 
-            <!-- Шаг 4: Генерация -->
+            <!-- Шаг 3: Генерация -->
             <div class="step hidden" id="generateSection">
-                <button id="generateBtn" class="btn-primary" disabled>Создать ZIP</button>
+                <button id="generateBtn" class="btn-primary">Создать ZIP</button>
             </div>
 
             <!-- Результат -->
             <div id="resultSection" class="hidden">
                 <div class="checklist">
                     <p>✓ Изображение подготовлено</p>
-                    <p>✓ <span id="resDstSize">-</span></p>
-                    <p>✓ <span id="resFormat">-</span></p>
-                    <p>✓ <span id="resFileCount">-</span> GOP-файла(ов)</p>
-                    <p>✓ Структура Gathers проверена</p>
+                    <p>✓ Сгенерировано разрешений: 2 (HD и WVGA)</p>
+                    <p>✓ Структура Gathers и GathersOP создана</p>
                     <p>✓ Архив готов</p>
                 </div>
                 <button id="downloadBtn" class="btn-primary">Скачать ZIP</button>
                 <div id="zipPreview"></div>
-                
-                <div class="instructions">
-                    <h3>Что делать дальше</h3>
-                    <div id="instructionsContent"></div>
-                </div>
             </div>
 
             <div class="warning">
-                <strong>Внимание:</strong> Используйте конфигурацию именно для своей модели Gathers. Не переименовывайте файлы и папки внутри архива. Не используйте файлы другой модели, если они не указаны как совместимые.
+                <strong>Внимание:</strong> Не переименовывайте папки <code>Gathers</code> и <code>GathersOP</code> на носителе. Головное устройство строго проверяет их названия.
             </div>
+
+            <!-- ИНСТРУКЦИЯ -->
+            <div class="instructions-block">
+                <h2>📖 Полная инструкция по установке</h2>
+                <p>Эта инструкция универсальна и подходит для всех моделей Gathers, поддерживающих кастомные заставки. Исходный список моделей доступен на <a href="https://www.honda.co.jp/navi/versionup/support/opimagedl/" target="_blank" rel="noopener noreferrer">официальном сайте Honda</a>.</p>
+                
+                <div class="media-selector">
+                    <h3>Шаг 1. Выберите тип носителя для вашей магнитолы</h3>
+                    <button class="media-btn active" data-media="sd">SD-карта</button>
+                    <button class="media-btn" data-media="usb">USB-флешка</button>
+                </div>
+
+                <div class="compat-notice">
+                    <strong>Важно:</strong> Сгенерированный архив сработает на любом автомобиле Honda, оснащенном указанными ниже головными устройствами (ГУ). Модель самого автомобиля не имеет значения. Главное — правильно определить тип носителя (SD или USB), который считывает ваша магнитола.
+                </div>
+
+                <div class="media-info">
+                    <div id="sd-list" class="model-list">
+                        <h4>Модели, использующие SD-карту:</h4>
+                        <ul>
+                            <li><strong>2023:</strong> LXM-247VFLi, LXM-247VFNi, LXU-247NBi, VXM-247VFNi, VXM-247VFEi, VXU-245VZi, VXU-245FTi, LXU-242NBi, LXU-237NBi, VXU-235VZi, VXU-235FTi</li>
+                            <li><strong>2022:</strong> VXM-237VFNi, VXM-237VFEi, VXM-234VFi, VXM-235Ci, LXM-237VFLi, LXM-237VFNi, LXM-232VFEi, VXM-227VFEi, VXM-225VFEi, VXU-225VZi, VXU-225FTi</li>
+                            <li><strong>2021:</strong> VXM-227VFNi, VXM-224VFi, VXM-225Ci, VXU-227DYi, VXU-227SWi, VXU-227NBi, VXU-227SGi, VRU-225CVi, VXM-215VFEi, VXU-215VZi</li>
+                            <li><strong>2020:</strong> VXM-217VFNi, VXM-217VFEi, VXM-214VFi, VXM-215Ci, VXU-217DYi, VXU-217SWi, VXU-215FTi, VXU-217NBi, VXU-217SGi, VRU-215CVi, VXU-205FTi</li>
+                            <li><strong>2019:</strong> VXM-207VFNi, VXM-207VFEi, VXM-205VFEi, VXM-204VFi, VXM-205Ci, VXU-207SWi, VXU-205FTi, VXU-207NBi, VXU-207SGi, VRU-205CVi, VXU-197SWi</li>
+                            <li><strong>2018:</strong> VXM-197VFNi, VXM-197VFEi, VXM-195VFEi, VXM-195VFi, VXM-194VFi, VXM-194Ci, VXU-195NBi, VRM-195VFEi, VRM-195VFi, VRU-195CVi, VXU-197SGi, VXM-187VFNi, VXM-187VFEi, VXU-187SWi</li>
+                            <li><strong>2017:</strong> VXM-185VFNi, VXM-185VFEi, VXM-185VFi, VXM-184VFi, VXM-184Ci, VXU-185NBi, VRM-185VFEi, VRM-185VFi</li>
+                            <li><strong>2016:</strong> VXM-164VFXi, VXM-174VFXi, VXM-174VFi, VXM-174CSi, VXM-175VFi, VXM-175VFEi, VXM-175VFNi, VRM-175VFEi, VRM-175VFi</li>
+                            <li><strong>2015:</strong> VXM-165VFNi, VXM-165VFEi, VXM-165VFi, VXM-164VFi, VXM-164CSi</li>
+                        </ul>
+                    </div>
+                    <div id="usb-list" class="model-list hidden">
+                        <h4>Модели, использующие USB-флешку:</h4>
+                        <ul>
+                            <li><strong>2026:</strong> LXU-272NBi, LXM-264ZFLi, LXM-262ZFNi, LXM-264ZFEi, VXM-264ZFEi</li>
+                            <li><strong>2025:</strong> LXU-252NNi</li>
+                            <li><strong>2024:</strong> LXM-242ZFNi, LXM-245ZFEi</li>
+                            <li><strong>2023:</strong> VXM-245ZFEi</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="install-steps">
+                    <h3>Шаг 2. Подготовка носителя</h3>
+                    <ol>
+                        <li>Возьмите чистую SD-карту или USB-флешку. <strong>Рекомендуется очистить носитель от других файлов.</strong> Если магнитола попытается индексировать сотни ваших фото или музыки, она просто не успеет обработать носитель и не найдет папку с заставкой.</li>
+                        <li>Убедитесь, что носитель отформатирован в <strong>FAT32</strong>. Если носитель больше 32 ГБ, стандартные средства Windows не дадут выбрать FAT32 — используйте сторонние программы (например, <a href="https://rufus.ie" target="_blank" rel="noopener noreferrer">Rufus</a> или <a href="http://ridgecrop.co.uk/index.htm?guiformat.htm" target="_blank" rel="noopener noreferrer">guiformat</a>). На macOS используйте Дисковую утилиту (MS-DOS FAT).</li>
+                    </ol>
+
+                    <h3>Шаг 3. Перенос файлов</h3>
+                    <ol>
+                        <li>Скачайте и распакуйте ZIP-архив, созданный этим приложением.</li>
+                        <li>Скопируйте папки <code>Gathers</code> и <code>GathersOP</code> прямо в корень носителя. Не кладите их в другие папки!</li>
+                    </ol>
+
+                    <h3>Шаг 4. Загрузка в головное устройство</h3>
+                    <ol>
+                        <li>Выключите зажигание автомобиля.</li>
+                        <li class="sd-step">Вставьте SD-карту в слот магнитолы (часто скрыт под панелью или за экраном).</li>
+                        <li class="usb-step hidden">Вставьте USB-флешку в USB-порт автомобиля.</li>
+                        <li>Включите зажигание (в режим ACC, чтобы заработала магнитола).</li>
+                        <li>Дождитесь полной загрузки системы.</li>
+                        <li>Откройте меню: <strong>Настройки (設定/情報) → Система (システム) → Настройка (カスタマイズ)</strong>.</li>
+                        <li>Выберите пункт <strong>Настройка открывающего экрана (オープニング画面カスタマイズ)</strong>.</li>
+                        <li>Магнитола просканирует носитель и покажет список доступных заставок.</li>
+                        <li>Выберите вашу заставку и нажмите <strong>Применить/Сохранить</strong>.</li>
+                    </ol>
+
+                    <div class="note">
+                        <p><strong>💡 Полезный совет:</strong> Некоторые модели Gathers позволяют загружать несколько заставок одновременно. Вы можете скопировать в папку <code>GathersOP</code> несколько файлов (например, <code>HD_1.GOP</code>, <code>HD_2.GOP</code>), и они все появятся в списке выбора. Приложение генерирует файлы с уникальными именами на базе даты и времени (например, <code>HD_260815021521.GOP</code>).</p>
+                    </div>
+                </div>
+
+                <!-- CREDITS -->
+                <div class="credits">
+                    <h3>Credits</h3>
+                    <p>Выражаем огромную благодарность авторам практических статей, чей опыт помог разобраться в тонкостях форматов и структуры файлов Gathers:</p>
+                    <ul>
+                        <li><a href="https://www.drive2.ru/l/732449567522369103/" target="_blank" rel="noopener noreferrer">Смена заставки Gathers VXU-217NBi (N-WGN)</a> (2 мая 2026)</li>
+                        <li><a href="https://www.drive2.ru/l/727809353574268663/" target="_blank" rel="noopener noreferrer">Смена заставки на магнитоле Gathers VXM-195VFi, создание своей заставки</a> (7 апреля 2026)</li>
+                        <li><a href="https://www.drive2.ru/l/685246983585139044/" target="_blank" rel="noopener noreferrer">Как поменять заставку на Gathers VXU-197SWi</a> (13 сентября 2024)</li>
+                        <li><a href="https://www.drive2.ru/l/660455470279959093/" target="_blank" rel="noopener noreferrer">Страртовый экран Gathers 197 (бонус 165)</a> (5 ноября 2023)</li>
+                        <li><a href="https://www.drive2.ru/l/558969172646690863/" target="_blank" rel="noopener noreferrer">Загрузочный экран Японской магнитолы Gathers своими руками (VXM-165VFNi)</a> (2 мая 2020)</li>
+                    </ul>
+                </div>
+            </div>
+
         </main>
         
         <footer>
-            <p>Сделано <a href="https://github.com/tabookot" target="_blank" rel="noopener noreferrer">tabookot</a> · Другой проект: <a href="https://tabookot.github.io/AutoFMShift/" target="_blank" rel="noopener noreferrer">AutoFMShift (выбор FM-адаптера)</a></p>
+            <p>Сделано <a href="https://github.com/tabookot" target="_blank" rel="noopener noreferrer">tabookot</a>, <a href="https://chat.z.ai" target="_blank" rel="noopener noreferrer">GLM 5.2</a> · <a href="https://tabookot.github.io/AutoFMShift/#min=76&max=99&shift=12&mode=1&bands=1&presets=12" target="_blank" rel="noopener noreferrer">Выбор FM-адаптера</a></p>
         </footer>
     </div>
 
-    <script src="models.js"></script>
-    <script src="instructions.js"></script>
     <script src="image.js"></script>
     <script src="zip.js"></script>
     <script src="app.js"></script>

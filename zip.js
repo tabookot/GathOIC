@@ -1,5 +1,5 @@
 const ZipBuilder = {
-    async build(model, bmpData, instructionText) {
+    async build(filesData) {
         if (!window.JSZip) {
             alert("Ошибка: Библиотека JSZip не загружена!");
             return null;
@@ -8,17 +8,16 @@ const ZipBuilder = {
         const zip = new JSZip();
         let fileTree = "";
 
-        // Добавляем текстовый файл с инструкцией в корень архива
-        zip.file("ИНСТРУКЦИЯ.txt", instructionText);
+        // Текстовая инструкция в архив
+        const txt = `ИНСТРУКЦИЯ ПО УСТАНОВКЕ Gathers\n\n1. Отформатируйте SD/USB в FAT32 (очистите от лишних файлов).\n2. Скопируйте папки Gathers и GathersOP в КОРЕНЬ носителя.\n3. Вставьте носитель в выключенную магнитолу.\n4. Включите зажигание.\n5. Меню: Настройки -> Система -> Настройка -> Открывающий экран.\n6. Выберите картинку и сохраните.`;
+        zip.file("ИНСТРУКЦИЯ.txt", txt);
         fileTree += ` ├── ИНСТРУКЦИЯ.txt                 ✓\n`;
 
-        // Добавляем GOP файлы
-        model.files.forEach(file => {
-            zip.file(file.path, bmpData);
-            fileTree += ` ├── ${file.path}                 ✓\n`;
+        filesData.forEach(item => {
+            zip.file(item.path, item.data);
+            fileTree += ` ├── ${item.path}                 ✓\n`;
         });
 
-        // Генерируем Blob
         const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
         
         return {
