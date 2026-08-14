@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gathers Opening Maker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="lib/jszip.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <span class="brand-honda">HONDA</span>
+                <span class="brand-gathers">Gathers</span>
+            </div>
+            <h1>OPENING MAKER</h1>
+            <p>Подготовка стартовой заставки для штатных навигаций</p>
+        </header>
+
+        <div class="privacy-notice">
+            🔒 <strong>Приватность 100%:</strong> Все операции выполняются прямо в вашем браузере. Изображения никуда не загружаются, трекеров нет. <a href="https://github.com/tabookot/GathOIC" target="_blank" rel="noopener noreferrer">Открытый исходный код</a>.
+        </div>
+
+        <main>
+            <!-- Шаг 1: Выбор модели -->
+            <div class="step">
+                <label for="modelSelect">1. Выберите модель магнитолы</label>
+                <select id="modelSelect">
+                    <option value="">-- Выберите модель --</option>
+                </select>
+            </div>
+
+            <!-- Шаг 2: Загрузка изображения -->
+            <div class="step">
+                <label>2. Загрузите изображение</label>
+                <div id="dropZone" class="drop-zone">
+                    <p>Перетащите фото сюда<br>или нажмите для выбора файла</p>
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                </div>
+            </div>
+
+            <!-- Шаг 3: Настройка кадра и превью -->
+            <div id="editorSection" class="hidden">
+                <div class="step">
+                    <label>3. Настройка кадра</label>
+                    <div class="controls">
+                        <div class="radio-group">
+                            <label><input type="radio" name="fitMode" value="fill" checked> Fill (Заполнить)</label>
+                            <label><input type="radio" name="fitMode" value="fit"> Fit (Вписать)</label>
+                            <label><input type="radio" name="fitMode" value="crop"> Crop (Ручная)</label>
+                        </div>
+                        <div id="bgColorContainer" class="hidden">
+                            <label for="bgColor">Фон:</label>
+                            <input type="color" id="bgColor" value="#000000">
+                        </div>
+                        <div id="cropControls" class="hidden">
+                            <button id="moveLeft">←</button>
+                            <button id="moveRight">→</button>
+                            <button id="zoomIn">+</button>
+                            <button id="zoomOut">−</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-container">
+                    <div id="previewWrapper">
+                        <canvas id="canvas"></canvas>
+                    </div>
+                    <div class="info-panel">
+                        <h3>Параметры</h3>
+                        <p>Исходный размер: <span id="srcSize">-</span></p>
+                        <p>Целевой размер: <span id="dstSize">-</span></p>
+                        <p>Формат: <span id="imgFormat">-</span></p>
+                        <p>Файлов в архиве: <span id="fileCount">-</span></p>
+                        <p>Носитель: <span id="mediaType">-</span></p>
+                        <p>Размер архива: ~<span id="zipSize">-</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Шаг 4: Генерация -->
+            <div class="step hidden" id="generateSection">
+                <button id="generateBtn" class="btn-primary" disabled>Создать ZIP</button>
+            </div>
+
+            <!-- Результат -->
+            <div id="resultSection" class="hidden">
+                <div class="checklist">
+                    <p>✓ Изображение подготовлено</p>
+                    <p>✓ <span id="resDstSize">-</span></p>
+                    <p>✓ <span id="resFormat">-</span></p>
+                    <p>✓ <span id="resFileCount">-</span> GOP-файла(ов)</p>
+                    <p>✓ Структура Gathers проверена</p>
+                    <p>✓ Архив готов</p>
+                </div>
+                <button id="downloadBtn" class="btn-primary">Скачать ZIP</button>
+                <div id="zipPreview"></div>
+                
+                <div class="instructions">
+                    <h3>Что делать дальше</h3>
+                    <div id="instructionsContent"></div>
+                </div>
+            </div>
+
+            <div class="warning">
+                <strong>Внимание:</strong> Используйте конфигурацию именно для своей модели Gathers. Не переименовывайте файлы и папки внутри архива. Не используйте файлы другой модели, если они не указаны как совместимые.
+            </div>
+        </main>
+        
+        <footer>
+            <p>Сделано <a href="https://github.com/tabookot" target="_blank" rel="noopener noreferrer">tabookot</a> · Другой проект: <a href="https://tabookot.github.io/AutoFMShift/" target="_blank" rel="noopener noreferrer">AutoFMShift (выбор FM-адаптера)</a></p>
+        </footer>
+    </div>
+
+    <script src="models.js"></script>
+    <script src="instructions.js"></script>
+    <script src="image.js"></script>
+    <script src="zip.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
