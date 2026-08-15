@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Start Screen Maker</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Библиотеки для PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Библиотека для ZIP -->
     <script src="lib/jszip.min.js"></script>
 </head>
 <body>
@@ -77,6 +80,7 @@
                     <p>✓ Изображение подготовлено</p>
                     <p>✓ Сгенерировано разрешений: 2 (HD и WVGA)</p>
                     <p>✓ Структура Gathers и GathersOP создана</p>
+                    <p>✓ PDF-инструкция добавлена в архив</p>
                     <p>✓ Архив готов</p>
                 </div>
                 <button id="downloadBtn" class="btn-primary">Скачать ZIP</button>
@@ -91,6 +95,7 @@
             <div class="instructions-block">
                 <h2>📖 Полная инструкция по установке</h2>
                 <p>Эта инструкция универсальна и подходит для всех моделей Gathers, поддерживающих кастомные заставки. Исходный список моделей доступен на <a href="https://www.honda.co.jp/navi/versionup/support/opimagedl/" target="_blank" rel="noopener noreferrer">официальном сайте Honda</a>.</p>
+                <button id="downloadPdfBtn" class="btn-secondary" style="margin-bottom: 20px;">⬇ Скачать инструкцию в PDF</button>
                 
                 <div class="media-selector">
                     <h3>Шаг 1. Выберите тип носителя для вашей магнитолы</h3>
@@ -142,16 +147,26 @@
                     </ol>
 
                     <h3>Шаг 4. Загрузка в головное устройство</h3>
+                    <p><em>Инструкция ниже составлена на основе успешного тестирования на модели VXM-217VFNI. Названия пунктов меню на других моделях могут немного отличаться, но логика действий одинакова.</em></p>
                     <ol>
-                        <li>Выключите зажигание автомобиля.</li>
                         <li class="sd-step">Вставьте SD-карту в слот магнитолы (часто скрыт под панелью или за экраном).</li>
                         <li class="usb-step hidden">Вставьте USB-флешку в USB-порт автомобиля.</li>
-                        <li>Включите зажигание (в режим ACC, чтобы заработала магнитола).</li>
-                        <li>Дождитесь полной загрузки системы.</li>
-                        <li>Откройте меню: <strong>Настройки (設定/情報) → Система (システム) → Настройка (カスタマイズ)</strong>.</li>
-                        <li>Выберите пункт <strong>Настройка открывающего экрана (オープニング画面カスタマイズ)</strong>.</li>
-                        <li>Магнитола просканирует носитель и покажет список доступных заставок.</li>
-                        <li>Выберите вашу заставку и нажмите <strong>Применить/Сохранить</strong>.</li>
+                        <li>Включите зажигание (в режим ACC, чтобы заработала магнитола). Дождитесь полной загрузки системы.</li>
+                        <li>На главном экране нажмите кнопку <strong>設定/情報</strong> (Настройки/Информация).<br>
+                            <img src="img/01click.jpg" alt="Шаг 4" class="instr-img">
+                        </li>
+                        <li>В открывшемся меню выберите <strong>システム設定</strong> (Системные настройки).<br>
+                            <img src="img/02click.jpg" alt="Шаг 5" class="instr-img">
+                        </li>
+                        <li>Выберите пункт <strong>起動画面設定</strong> (Настройка стартового экрана).<br>
+                            <img src="img/03click.jpg" alt="Шаг 6" class="instr-img">
+                        </li>
+                        <li>Магнитола просканирует носитель и покажет список доступных заставок. Выберите нужную и нажмите <strong>決定</strong> (Применить).<br>
+                            <img src="img/05click.jpg" alt="Шаг 7" class="instr-img">
+                        </li>
+                        <li>Появится окно подтверждения. Нажмите <strong>はい</strong> (Да).<br>
+                            <img src="img/06click.jpg" alt="Шаг 8" class="instr-img">
+                        </li>
                     </ol>
 
                     <div class="note">
@@ -183,6 +198,7 @@
 
     <script src="image.js"></script>
     <script src="zip.js"></script>
+    <script src="pdf.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

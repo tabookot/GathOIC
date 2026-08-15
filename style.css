@@ -91,6 +91,13 @@ header p { color: var(--text-muted); font-size: 0.9rem; }
 }
 .btn-primary:hover { background: #ff1a26; }
 
+.btn-secondary {
+    width: 100%; padding: 12px; background: #2a2a2a; color: white;
+    border: 1px solid var(--border); border-radius: 4px; font-size: 1rem; font-weight: bold;
+    cursor: pointer; transition: 0.3s;
+}
+.btn-secondary:hover { background: #3a3a3a; border-color: var(--accent); }
+
 .checklist {
     margin-bottom: 20px; color: #4caf50; font-family: monospace; font-size: 1.1rem;
     background: #1a2a1a; padding: 15px; border-radius: 8px; border: 1px solid #2a3a2a;
@@ -114,7 +121,7 @@ header p { color: var(--text-muted); font-size: 0.9rem; }
 .instructions-block h3 { margin-top: 20px; margin-bottom: 10px; color: var(--accent); }
 .instructions-block a { color: #6ec6ff; }
 .instructions-block ol { padding-left: 20px; margin-bottom: 15px; }
-.instructions-block li { margin-bottom: 8px; }
+.instructions-block li { margin-bottom: 15px; }
 
 .media-selector { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
 .media-btn {
@@ -141,6 +148,15 @@ header p { color: var(--text-muted); font-size: 0.9rem; }
 .note {
     margin-top: 20px; padding: 15px; background: #1a2a2a; border-left: 4px solid #00bcd4;
     border-radius: 4px; font-size: 0.9rem; color: #b2ebf2;
+}
+
+/* Картинки в инструкции */
+.instr-img {
+    max-width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-top: 10px;
+    display: block;
 }
 
 /* CREDITS */

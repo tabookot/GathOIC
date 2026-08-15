@@ -10,7 +10,6 @@ const App = {
     },
 
     init() {
-        // Вывод версии в подвал
         const versionEl = document.getElementById('appVersion');
         if (versionEl) versionEl.textContent = APP_VERSION;
 
@@ -65,6 +64,8 @@ const App = {
 
         document.getElementById('generateBtn').addEventListener('click', () => this.generateZip());
         document.getElementById('downloadBtn').addEventListener('click', () => this.downloadZip());
+        
+        document.getElementById('downloadPdfBtn').addEventListener('click', () => this.downloadPdf());
     },
 
     bindInstructions() {
@@ -91,7 +92,6 @@ const App = {
         this.state.file = file;
         document.getElementById('editorSection').classList.remove('hidden');
         
-        // Сбрасываем режим на 'Fill' при загрузке новой картинки
         const fillRadio = document.querySelector('input[name="fitMode"][value="fill"]');
         if (fillRadio) {
             fillRadio.checked = true;
@@ -129,9 +129,29 @@ const App = {
         return name;
     },
 
+    async downloadPdf() {
+        const btn = document.getElementById('downloadPdfBtn');
+        const originalText = btn.textContent;
+        btn.textContent = "Генерация PDF...";
+        btn.disabled = true;
+
+        try {
+            const blob = await PdfGenerator.generatePdfBlob();
+            if (blob) {
+                ZipBuilder.download(blob, "Gathers_Instruction.pdf");
+            }
+        } catch (e) {
+            alert("Ошибка генерации PDF");
+            console.error(e);
+        } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+    },
+
     async generateZip() {
         const btn = document.getElementById('generateBtn');
-        btn.textContent = "Генерация 3-х файлов...";
+        btn.textContent = "Генерация файлов и PDF...";
         btn.disabled = true;
 
         try {
@@ -153,7 +173,9 @@ const App = {
                 data: ImageProcessor.generateBmp(800, 480, 16)
             });
 
-            const result = await ZipBuilder.build(filesData);
+            const pdfBlob = await PdfGenerator.generatePdfBlob();
+
+            const result = await ZipBuilder.build(filesData, pdfBlob);
             this.state.generatedBlob = result.blob;
 
             document.getElementById('zipPreview').textContent = `ZIP\n${result.tree}`;
